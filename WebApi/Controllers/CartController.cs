@@ -2,10 +2,12 @@
 using Application.Features.Cart.AddItem;
 using Application.Features.Cart.ListCartItemsByCustomer;
 using Application.Features.Cart.RemoveItemFromCart;
+using Application.Features.Cart.UpdateItemFromCart;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DTOs.Cart.AddItemToCart;
+using WebApi.DTOs.Cart.UpdateItemFromCart;
 
 namespace WebApi.Controllers;
 
@@ -63,6 +65,22 @@ public class CartController : ControllerBase
         var command = new RemoveItemFromCartCommand
         {
             CartItemId = cartItemId,
+        };
+
+        await _sender.Send(command);
+
+        return Ok();
+    }
+
+    [HttpPatch("{cartItemId}")]
+    public async Task<IActionResult> UpdateItemFromCartAsync(
+        [FromRoute] Guid cartItemId,
+        [FromBody] UpdateItemFromCartRequestBody data)
+    {
+        var command = new UpdateItemFromCartCommand
+        {
+            CartItemId = cartItemId,
+            Quantity = data.Quantity,
         };
 
         await _sender.Send(command);
