@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Application.Features.Cart.AddItem;
 using Application.Features.Cart.ListCartItemsByCustomer;
+using Application.Features.Cart.RemoveItemFromCart;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -53,5 +54,19 @@ public class CartController : ControllerBase
         var result = await _sender.Send(query);
 
         return Ok(result);
+    }
+
+    [HttpDelete("{cartItemId}")]
+    public async Task<IActionResult> RemoveItemFromCartAsync(
+        [FromRoute] Guid cartItemId)
+    {
+        var command = new RemoveItemFromCartCommand
+        {
+            CartItemId = cartItemId,
+        };
+
+        await _sender.Send(command);
+
+        return Ok();
     }
 }

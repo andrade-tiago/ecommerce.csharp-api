@@ -20,7 +20,8 @@ public class CartItemRepository : ICartItemRepository
 
     public Task DeleteAsync(CartItem item)
     {
-        throw new NotImplementedException();
+        _dbContext.CartItems.Remove(item);
+        return Task.CompletedTask;
     }
 
     public async Task<CartItem?> GetByIdAsync(Guid id)
