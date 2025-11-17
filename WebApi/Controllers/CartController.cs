@@ -1,0 +1,57 @@
+﻿using System.Security.Claims;
+using Application.Features.Cart.AddItem;
+using Application.Features.Cart.ListCartItemsByCustomer;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using WebApi.DTOs.Cart.AddItemToCart;
+
+namespace WebApi.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+[Authorize]
+public class CartController : ControllerBase
+{
+    private readonly ISender _sender;
+
+    public CartController(ISender sender)
+    {
+        _sender = sender;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddItemAsync(
+        [FromBody] AddItemToCartRequestBody data)
+    {
+        var customerId = Guid.Parse(
+            User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)!.Value);
+
+        var command = new AddItemToCartCommand
+        {
+            CustomerId = customerId,
+            ProductId = data.ProductId,
+            Quantity = data.Quantity,
+        };
+
+        var newCartItemId = await _sender.Send(command);
+
+        return Created();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ListByCustomerAsync()
+    {
+        var customerId = Guid.Parse(
+            User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)!.Value);
+
+        var query = new ListCartItemsByCustomerQuery
+        {
+            CustomerId = customerId,
+        };
+
+        var result = await _sender.Send(query);
+
+        return Ok(result);
+    }
+}
